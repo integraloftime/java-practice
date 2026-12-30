@@ -2,9 +2,10 @@ enum MemberType {
     STUDENT, FACULTY, ALUMNI
 }
 
+record Author(String name, int birthYear) {}
+
 interface Item {
     boolean checkOut(Member who);
-
     boolean giveBack(Member who);
 }
 
@@ -48,16 +49,16 @@ class LibraryItem implements Item {
 }
 
 class Book extends LibraryItem {
-    private String author;
+    private Author author;
 
-    Book(String title, String author) {
+    Book(String title, Author author) {
         super(title);
         this.author = author;
     }
 
     @Override
     String describe() {
-        return title + " by " + author;
+        return title + " by " + author.name();
     }
 
 }
@@ -94,10 +95,14 @@ class Member {
     private String name;
     private int booksHeld = 0;
     private MemberType type;
+    private static int nextId = 1;
+    private int id;
 
     Member(String name, MemberType type) {
         this.name = name;
         this.type = type;
+        this.id = nextId;
+        nextId++;
     }
 
     int limit() {
@@ -110,7 +115,7 @@ class Member {
 
     @Override
     public String toString() {
-        return name + " (" + type + "), " + booksHeld + " of " + limit() + " items";
+        return "#" + id + " " + name + " (" + type + "), " + booksHeld + " of " + limit() + " items";
     }
 
     void borrow(Item item) {
@@ -131,7 +136,12 @@ class Member {
 }
 
 void main() {
-    Book a = new Book("Emma", "Jane Austen");
+    Author x = new Author("Jane Austen", 1775);
+    Author y = new Author("Jane Austen", 1775);
+    IO.println(x == y);
+    IO.println(x.equals(y));
+
+    Book a = new Book("Emma", x);
     DVD d = new DVD("Spirited Away", 125);
     VideoGame n = new VideoGame("Animal Crossing", "Switch");
     Member ben = new Member("Ben", MemberType.STUDENT);
@@ -149,4 +159,5 @@ void main() {
     IO.println(d);
     IO.println(n);
     IO.println(ben);
+    IO.println(ana);
 }
